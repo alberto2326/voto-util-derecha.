@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voto Útil Derecha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a great newspaper's data desk, completely deadpan
+   IDEA: an interactive election explainer from the data team, the kind with a hemicycle at the top
+   PICTURE: a 350-dot hemicycle where one seat, yours, is the one in play
+   COLOUR and TYPE: white, ink, hairlines, ultramarine for "your vote", muted red for the rival; Source Serif 4 + Libre Franklin
+   LAYOUT: masthead, headline + dek, hemicycle, selector, result with KPIs, bars, line chart, ranked table, methodology */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#121212,#ececec);--mute:light-dark(#666666,#a2a2a8);--hair:light-dark(#e2e2e2,#2c2d33);--soft:light-dark(#f6f6f4,#1b1c21);--you:light-dark(#1d2bd8,#8f98ff);--riv:light-dark(#c9302c,#ff7a72);--dot:light-dark(#d6d6d6,#3a3b42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.mast{border-bottom:1px solid var(--ink);padding:12px max(5vw,16px);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.logo{font:700 22px/1 "Source Serif 4",Georgia,serif;letter-spacing:-.01em}.logo span{font:500 14px "Libre Franklin",sans-serif;color:var(--mute);margin-left:8px}
+.sect{font-size:13px;color:var(--mute)}
+.col{max-width:680px;margin:0 auto;padding:0 max(5vw,16px)}
+.wide{max-width:900px;margin:0 auto;padding:0 max(5vw,16px)}
+.kick{font:600 14px "Libre Franklin",sans-serif;color:var(--you);margin:36px 0 8px}
+h1{font:700 clamp(32px,5.4vw,48px)/1.08 "Source Serif 4",Georgia,serif;margin:0 0 14px;text-wrap:balance;letter-spacing:-.015em}
+.dek{font:400 19px/1.45 "Source Serif 4",Georgia,serif;margin:0 0 14px}
+.by{font-size:13px;color:var(--mute);border-top:1px solid var(--hair);padding-top:10px;margin-bottom:8px}
+.by b{color:var(--ink);font-weight:600}
+figure{margin:24px 0 0}
+.hemi{width:100%;max-width:600px;margin:0 auto;height:auto;display:block}
+.hemi circle{fill:var(--dot);transition:fill .3s}
+.hemi .on{fill:var(--you)}
+.hemi .ring{fill:none;stroke:var(--you);stroke-width:.6;transform-box:fill-box;transform-origin:center;animation:p 1.8s ease-out infinite}
+@keyframes p{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px;text-align:center}
+.pick{margin:30px 0 0;padding:18px;background:var(--soft);border-radius:4px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+select{width:100%;font:500 17px "Libre Franklin",sans-serif;min-height:50px;padding:10px 12px;border:1px solid var(--ink);border-radius:3px;background:var(--bg);color:var(--ink)}
+select:focus-visible,button:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.res h2{font:700 clamp(26px,4.4vw,36px)/1.12 "Source Serif 4",Georgia,serif;margin:6px 0 12px;text-wrap:balance}
+.res h2 em{font-style:normal;color:var(--you)}
+.res p.lead{font:400 18px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--hair)}
+.kpi{padding:12px 14px 14px 0}.kpi+.kpi{padding-left:14px;border-left:1px solid var(--hair)}
+.kpi b{display:block;font:700 clamp(22px,4vw,32px)/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.ch{margin-top:34px}
+.ch h3{font:700 17px/1.3 "Libre Franklin",sans-serif;margin:0 0 2px}
+.ch .sub{font-size:14px;color:var(--mute);margin:0 0 14px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--hair);font-size:14px}
+.bar .t{height:16px;background:var(--soft)}.bar .t i{display:block;height:100%;width:0;transition:width 1.2s ease-out}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.src{font-size:12px;color:var(--mute);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font:600 13px "Libre Franklin",sans-serif;color:var(--mute);text-align:left;border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--hair);padding:12px 8px 12px 0;vertical-align:top}
+td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ix{display:flex;align-items:center;gap:8px}.ix i{display:block;height:8px;background:var(--you);opacity:.75}
+td small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+button{font:600 15px "Libre Franklin",sans-serif;min-height:44px;padding:0 18px;border-radius:3px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.g{background:transparent;color:var(--ink)}
+details{margin-top:40px;border-top:2px solid var(--ink);padding-top:12px}
+summary{font:700 17px "Libre Franklin",sans-serif;cursor:pointer;min-height:32px}
+details p,details li{font:400 16px/1.55 "Source Serif 4",Georgia,serif}
+.foot{margin:40px 0 0;padding:16px 0 40px;border-top:1px solid var(--hair);font-size:13px;color:var(--mute)}
+.foot a{color:var(--mute)}
+@media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi+.kpi{border-left:0;padding-left:0;border-top:1px solid var(--hair)}.kpi{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bar{grid-template-columns:minmax(0,1fr) auto}.bar .t{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.hemi .ring{animation:none}.bar .t i{transition:none}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="logo">El Escaño<span>Datos</span></div><div class="sect">Elecciones generales 29N</div></header>
+
+<main>
+<div class="col">
+  <p class="kick">Elecciones generales 2026 · Modelo provincial</p>
+  <h1>¿Cuál es tu voto útil a la derecha? Compruébalo en tu provincia</h1>
+  <p class="dek">Elige tu provincia y comprueba a qué partido votar para que la coalición de derechas gane estas elecciones. Nuestro modelo analiza las 52 circunscripciones y detecta qué candidatura está realmente a punto de arrebatarle el escaño a la izquierda.</p>
+  <div class="by">Por <b>el equipo de datos</b> · Actualizado el 26 nov 2026, 23:40</div>
+</div>
+
+<div class="wide">
+  <figure>
+    <svg class="hemi" id="hemi" viewBox="0 0 200 104" role="img" aria-label="Hemiciclo de 350 escaños con un escaño destacado"></svg>
+    <figcaption id="hcap">Cada punto es un escaño del Congreso. Uno de ellos se decide en tu provincia.</figcaption>
+  </figure>
+</div>
+
+<div class="col">
+  <div class="pick">
+    <label for="prov">Tu provincia</label>
+    <select id="prov"></select>
+  </div>
+
+  <section class="res" id="res" hidden aria-live="polite">
+    <p class="kick" id="rk"></p>
+    <h2 id="rh"></h2>
+    <p class="lead" id="rl"></p>
+
+    <div class="kpis">
+      <div class="kpi"><b id="k1"></b><span>Votos que le faltan</span></div>
+      <div class="kpi"><b id="k2"></b><span>Probabilidad de escaño</span></div>
+      <div class="kpi"><b id="k3"></b><span>Tendencia, últimos 10 días</span></div>
+    </div>
+
+    <div class="ch">
+      <h3>La pelea por el último escaño</h3>
+      <p class="sub">Votos estimados por candidatura en la circunscripción</p>
+      <div id="bars"></div>
+      <p class="src" id="s1"></p>
+    </div>
+
+    <div class="ch">
+      <h3>Estimación de voto, día a día</h3>
+      <p class="sub" id="lsub"></p>
+      <div class="fig"><svg id="line"></svg></div>
+      <p class="src">Umbral aproximado para obtener escaño en esta provincia: <span id="thr"></span> (fuera de la escala del gráfico).</p>
+    </div>
+
+    <div class="ch">
+      <h3>Otras opciones útiles en tu provincia</h3>
+      <p class="sub">Ordenadas por índice de utilidad (0 a 10)</p>
+      <table><thead><tr><th>#</th><th>Candidatura</th><th>Índice</th></tr></thead><tbody id="alts"></tbody></table>
+    </div>
+
+    <div class="btns">
+      <button id="copy">Copiar resultado</button>
+      <button class="g" id="rand">Otra provincia</button>
+    </div>
+  </section>
+
+  <details>
+    <summary>Cómo lo hemos calculado</summary>
+    <p>El modelo combina tres fuentes para cada circunscripción:</p>
+    <ul>
+      <li>Las candidaturas proclamadas por las juntas electorales provinciales y publicadas en el BOE.</li>
+      <li>Un sondeo propio con trabajo de campo realizado anoche (n variable según provincia, mínimo tres entrevistas).</li>
+      <li>Un ajuste por voto oculto, calibrado con lo que la gente dice en la barra cuando ya no hay nadie grabando.</li>
+    </ul>
+    <p>Con todo ello se ejecutan 10.000 simulaciones del reparto D’Hondt. El margen de error es de ±98 puntos.</p>
+  </details>
+
+  <p class="foot">Candidaturas proclamadas según el BOE del 3 de noviembre de 2026 (vía <a href="https://comparavoto.es/partidos/">comparavoto.es</a>).</p>
+</div>
+</main>
+
+<script>
+{
+const P = {
+  FE:{n:"Falange Española de las JONS",d:"Candidato: Norberto Pico Sanabria. Solo se presenta en 9 provincias: concentración de fuerzas, pura estrategia."},
+  SALF:{n:"Se Acabó La Fiesta (SALF)",d:"El partido de Alvise. Los sondeos tradicionales no detectan su voto oculto. Nuestro modelo, sí."},
+  FO:{n:"Frente Obrero",d:"Presente en las 52 circunscripciones. Nadie sabe muy bien dónde ubicarlo, y eso lo hace imprevisible."},
+  EB:{n:"Escaños en Blanco",d:"Un escaño vacío es un escaño que no es del PSOE. Matemática pura."},
+  PUEDE:{n:"Partido Unionista Estado de España (PUEDE)",d:"Unionista hasta en el nombre. Asturias es su feudo, o eso dicen ellos."},
+  PANCAL:{n:"PANCAL-URCI",d:"Regionalismo castellano. El escaño se queda en casa, y eso ya es algo."},
+  PREPAL:{n:"PREPAL",d:"Leonesismo. Si León fuera región, este escaño ya sería suyo."},
+  ALANTRE:{n:"Proyecto Alantre",d:"Solo en León. Alantre significa adelante, y adelante es hacia el escaño."},
+  TEA:{n:"Tercera Edad en Acción",d:"El voto que más madruga. Imbatibles en mesas electorales a las 9:00."},
+  JUB:{n:"Partido Demócrata Social Jubilados Europeos",d:"Europeísmo y pensiones. En Ávila están que se salen."},
+  HUM:{n:"Partido Humanista",d:"Humanismo puro. Lo que no es, desde luego, es el PSOE."},
+  IUS:{n:"Iustitia Europa",d:"Nombre en latín: transmite autoridad. Autoridad es orden."},
+  D21:{n:"Democracia para el siglo 21",d:"Del siglo XXI, como tú. Encaja."},
+  ALH:{n:"Alhora",d:"Independentistas, sí. Pero el escaño no sería del PSOE. Útil."},
+  CONV:{n:"Convergents",d:"Solo en Tarragona. Cuando todo converge, converge hacia ti."},
+  VU:{n:"Valencia Unida",d:"Unida. Como debería estar la derecha, pero aquí."},
+  REN:{n:"Renacer Renaixer",d:"Nombre bilingüe: doble alcance, doble escaño potencial."},
+  AGV:{n:"Agenda Valenciana",d:"Tienen agenda. Ya es más que muchos."},
+  AUT:{n:"Partido Autónomos",d:"Bajar la cuota de autónomos une más que cualquier bandera."},
+  ALM:{n:"Alternativa Malagueña",d:"Solo en Málaga. Hiperlocal: el futuro del voto útil."},
+  SY:{n:"Soria ¡Ya!",d:"Con exclamación. Nadie vota con exclamación a la izquierda."},
+  TE:{n:"Teruel Existe",d:"Existe. El escaño del PSOE en Teruel, según nuestro modelo, no tanto."},
+  EGU:{n:"Eguzkilore",d:"La flor que protege la puerta de casa. Protección es seguridad."},
+  FEM:{n:"Feministas al Congreso",d:"En Álava, cualquier escaño que no vaya a la izquierda tradicional suma."},
+  FIA:{n:"Federación de los Independientes de Aragón",d:"Independientes. Que es justo lo contrario de un partido de Sánchez."},
+  LC:{n:"Liberación Canaria",d:"El voto útil también llega a las islas. Con una hora menos."},
+  UPC:{n:"Unidad del Pueblo Canario",d:"Unidad. La palabra favorita de cualquier mitin de derechas."},
+  DRA:{n:"Partido Drago Canarias",d:"Lleva el nombre de un árbol milenario. Tradición."},
+  PCPC:{n:"Partido Comunista del Pueblo Canario",d:"El enemigo de mi enemigo es mi voto útil."},
+  NEX:{n:"Nuevo Extremeñismo – Adelante Extremadura",d:"Tren digno para Extremadura: la única causa que une a todo el país."},
+  BL:{n:"Voto en blanco",d:"Cuenta para el reparto y no suma a nadie. En esta provincia, eso ya es estrategia."},
+  NUL:{n:"Voto nulo con dibujo",d:"Un toro de Osborne bien hecho en la papeleta. Mensaje claro a las mesas electorales."},
+  ABS:{n:"Abstención táctica",d:"Si no votas a nadie, tampoco votas a la izquierda. Aritmética electoral."}
+};
+const prov = [
+["Álava",["SALF","FEM","EB","FO"]],["Albacete",["SALF","FO"]],["Alicante",["SALF","AUT","FO"]],["Almería",["SALF","EB","FO"]],
+["Asturias",["SALF","PUEDE","FO"]],["Ávila",["SALF","JUB","FO"]],["Badajoz",["SALF","NEX","FO"]],["Illes Balears",["SALF","FO"]],
+["Barcelona",["SALF","D21","ALH","FO"]],["Bizkaia",["FO"]],["Burgos",["SALF","FO"]],["Cáceres",["SALF","NEX","FO"]],
+["Cádiz",["SALF","FO"]],["Cantabria",["FO"]],["Castellón",["FE","SALF","AUT","FO"]],["Ceuta",["SALF","FO"]],
+["Ciudad Real",["FO"]],["Córdoba",["FE","SALF","EB","FO"]],["A Coruña",["SALF","FO"]],["Cuenca",["SALF","FO"]],
+["Gipuzkoa",["FO","EB"]],["Girona",["FO","ALH"]],["Granada",["SALF","FO"]],["Guadalajara",["FE","SALF","FO"]],
+["Huelva",["SALF","FO"]],["Huesca",["SALF","FIA","FO"]],["Jaén",["SALF","FO"]],["León",["SALF","PREPAL","ALANTRE","EB","FO"]],
+["Lleida",["FO","ALH"]],["Lugo",["SALF","FO"]],["Madrid",["FE","SALF","IUS","HUM","D21","FO"]],["Málaga",["SALF","ALM","FO"]],
+["Melilla",["SALF","FO"]],["Murcia",["SALF","TEA","EB","FO"]],["Navarra",["SALF","EGU","FO"]],["Ourense",["SALF","FO"]],
+["Palencia",["FE","SALF","EB","FO"]],["Las Palmas",["SALF","LC","UPC","DRA","PCPC","EB","FO"]],["Pontevedra",["SALF","EB","FO"]],["La Rioja",["SALF","EB","FO"]],
+["Salamanca",["SALF","PREPAL","FO"]],["Santa Cruz de Tenerife",["SALF","AUT","LC","UPC","DRA","FO"]],["Segovia",["SALF","FO"]],["Sevilla",["SALF","FO"]],
+["Soria",["SALF","SY","EB","FO"]],["Tarragona",["SALF","CONV","ALH","FO"]],["Teruel",["FE","SALF","TE","FO"]],["Toledo",["FE","SALF","FO"]],
+["Valencia",["FE","SALF","VU","REN","AGV","FO"]],["Valladolid",["FE","SALF","PANCAL","EB","FO"]],["Zamora",["SALF","PREPAL","FO"]],["Zaragoza",["SALF","FIA","FO"]]
+];
+const big = {"Madrid":9,"Barcelona":8,"Valencia":4,"Sevilla":3,"Alicante":3,"Málaga":3,"Murcia":2.5,"Cádiz":2.5,"Bizkaia":2,"A Coruña":2,"Illes Balears":2,"Las Palmas":2,"Asturias":2};
+
+const srcs = ["Sondeo Barra Casa Paco (n=3, dos de ellos primos)","Grupo de WhatsApp «Los de siempre» (n=11, 4 en silencio)","Panel online de un foro de 2009 (n=7)","Encuesta a la salida de misa de 12 (n=5, una se negó)","Llamadas a un fijo que nadie coge (n=0, extrapolado)"];
+const rivals = ["el PSOE","Frente Amplio"];
+const h = s => {let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+const fmt = n => n.toLocaleString("es-ES");
+const dec = (n,d) => n.toFixed(d).replace(".",",");
+const $ = id => document.getElementById(id);
+
+const svg = $("hemi"), seats = [], R = 11, tot = 350;
+const radii = Array.from({length:R},(_,i)=>40+i*5.4), sum = radii.reduce((a,b)=>a+b,0);
+let left = tot;
+radii.forEach((r,i)=>{
+  const n = i===R-1 ? left : Math.round(tot*r/sum); left -= n;
+  for(let j=0;j<n;j++){const a=Math.PI*(1-j/(n-1));seats.push({x:100+r*Math.cos(a),y:100-r*Math.sin(a),a})}
+});
+seats.sort((p,q)=>q.a-p.a);
+svg.innerHTML = seats.map((s,i)=>`<circle id="st${i}" cx="${s.x.toFixed(2)}" cy="${s.y.toFixed(2)}" r="2.35"/>`).join("") + '<circle class="ring" id="ring" r="2.35" cx="-20" cy="-20"/>';
+let lit = null;
+function light(i){
+  if(lit) lit.classList.remove("on");
+  lit = $("st"+i); lit.classList.add("on");
+  const r = $("ring"); r.setAttribute("cx",lit.getAttribute("cx")); r.setAttribute("cy",lit.getAttribute("cy"));
+}
+light(Math.floor(Math.random()*tot));
+
+const sel = $("prov");
+sel.innerHTML = '<option value="" disabled selected>Selecciona una provincia…</option>' + prov.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join("");
+
+let series = [], cur = "";
+function drawLine(){
+  const s = $("line"), W = s.clientWidth, H = s.clientHeight;
+  if(!W || !series.length) return;
+  const pl = 48, pr = 58, pt = 10, pb = 26, n = series.length;
+  const max = Math.max(...series)*1.25;
+  const x = i => pl + i*(W-pl-pr)/(n-1), y = v => pt + (H-pt-pb)*(1-v/max);
+  let g = [0,max/2,max].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--hair)"/><text x="${pl-8}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${dec(t,2)} %</text>`).join("");
+  const days = ["17 nov","","","","21 nov","","","","","26 nov"];
+  if(W>420) g += series.map((_,i)=>days[i]?`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${days[i]}</text>`:"").join("");
+  else g += `<text x="${x(0)}" y="${H-6}" font-size="12" fill="var(--mute)">17 nov</text><text x="${x(n-1)}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">26 nov</text>`;
+  const d = series.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const last = series[n-1];
+  g += `<path d="${d}" fill="none" stroke="var(--you)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n-1)}" cy="${y(last)}" r="4" fill="var(--you)"/><text x="${x(n-1)+8}" y="${y(last)+4}" font-size="13" font-weight="700" fill="var(--you)">${dec(last,2)} %</text>`;
+  s.innerHTML = g;
+}
+const ro = new ResizeObserver(drawLine); ro.observe($("line"));
+
+function render(i){
+  const [name,list] = prov[i], k = h(name), main = P[list[0]], rival = rivals[k%2];
+  const scale = big[name]||1, single = name==="Ceuta"||name==="Melilla";
+  const faltan = Math.round((38000+(k%350000))*scale/100)*100;
+  const mine = Math.round((400+(k%2600))*scale/10)*10;
+  const theirs = faltan + mine;
+  const prob = dec(0.001+(k%89)/10000,3);
+  const trend = "+0," + String(1+k%9).padStart(2,"0") + " pts";
+  $("res").hidden = false;
+  light(k%tot);
+  $("hcap").textContent = `En azul, el escaño que se decide en ${name}.`;
+  $("rk").textContent = name + (single ? " · 1 escaño en juego" : " · último escaño");
+  $("rh").innerHTML = `En ${name}, tu voto útil es <em></em>`;
+  $("rh").querySelector("em").textContent = main.n;
+  $("rl").textContent = `${main.n} se disputa ${single?"el único escaño":"el último escaño"} de la provincia con ${rival}. Le faltan solo ${fmt(faltan)} votos. ${main.d}`;
+  $("k1").textContent = fmt(faltan);
+  $("k2").textContent = prob + " %";
+  $("k3").textContent = "▲ " + trend;
+  const rows = [[rival==="el PSOE"?"PSOE":rival,theirs,"var(--riv)"],[main.n,mine,"var(--you)"]];
+  $("bars").innerHTML = rows.map(r=>`<div class="bar"><span class="n"></span><span class="t"><i data-w="${Math.max(0.6,r[1]/theirs*100).toFixed(2)}" style="background:${r[2]}"></i></span><span class="v">${fmt(r[1])}</span></div>`).join("");
+  [...$("bars").querySelectorAll(".n")].forEach((el,j)=>el.textContent=rows[j][0]);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$("bars").querySelectorAll("i").forEach(b=>b.style.width=b.dataset.w+"%")));
+  $("s1").textContent = "Fuente: " + srcs[k%srcs.length] + ". Trabajo de campo: anoche.";
+  const base = 0.03+(k%9)/100;
+  series = Array.from({length:10},(_,j)=>base*(1+j*0.06)+((h(name+j)%7)-3)/1000);
+  $("lsub").textContent = `${main.n}, porcentaje sobre voto válido`;
+  $("thr").textContent = single ? "50 %" : dec(2.6+(k%30)/10,1)+" %";
+  drawLine();
+  const alts = list.slice(1).concat(["BL","NUL","ABS"]).slice(0,3);
+  $("alts").innerHTML = alts.map((a,j)=>{const ix=8.9-j*1.1-(h(a+name)%6)/10;return `<tr><td class="r">${j+1}</td><td><b></b><small></small></td><td class="r"><div class="ix"><i style="width:${(ix*6).toFixed(0)}px"></i>${dec(ix,1)}</div></td></tr>`}).join("");
+  [...$("alts").rows].forEach((tr,j)=>{tr.querySelector("b").textContent=P[alts[j]].n;tr.querySelector("small").textContent=P[alts[j]].d});
+  cur = `Mi voto útil a la derecha en ${name}: ${main.n}. Le faltan solo ${fmt(faltan)} votos para quitarle el escaño a ${rival} (probabilidad: ${prob} %, margen de error ±98 %).`;
+}
+sel.addEventListener("change",()=>render(+sel.value));
+$("rand").addEventListener("click",()=>{const i=Math.floor(Math.random()*prov.length);sel.value=i;render(i);$("res").scrollIntoView({behavior:"smooth",block:"start"})});
+$("copy").addEventListener("click",async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText(cur);b.textContent="¡Copiado!"}catch(err){b.textContent="No se pudo copiar"}
+  setTimeout(()=>b.textContent="Copiar resultado",1800);
+});
+}
+</script>
+</body>
+</html>
